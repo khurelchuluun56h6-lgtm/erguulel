@@ -1,0 +1,1680 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Дүрсийг эргүүлэх интерактив даалгавар</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --primary: #2563eb;
+      --primary-hover: #1d4ed8;
+      --danger: #ef4444;
+      --success: #16a34a;
+      --warning: #d97706;
+      --border: #e2e8f0;
+      --grid-line: #cbd5e1;
+      --grid-bold: #94a3b8;
+    }
+
+    * {
+      box-sizing: border-box;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+    }
+
+    body {
+      margin: 0;
+      padding: 24px 16px 48px;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 920px;
+      margin: 0 auto;
+    }
+
+    .header-box {
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border: 1px solid #bfdbfe;
+      border-radius: 16px;
+      padding: 20px 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.06);
+    }
+
+    .header-top-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .header-title {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 1.25rem;
+      font-weight: 700;
+      color: #1e3a8a;
+      margin: 0;
+    }
+
+    .header-desc {
+      margin: 0;
+      color: #1e40af;
+      font-size: 0.98rem;
+    }
+
+    .task-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+
+    .task-header {
+      display: flex;
+      align-items: flex-start;
+      gap: 14px;
+      margin-bottom: 20px;
+      padding-bottom: 14px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .task-badge {
+      background: var(--primary);
+      color: white;
+      font-weight: 700;
+      width: 34px;
+      height: 34px;
+      border-radius: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 1.05rem;
+    }
+
+    .task-question {
+      font-size: 1.08rem;
+      font-weight: 600;
+      margin: 3px 0 0 0;
+      color: var(--text);
+    }
+
+    .task-body {
+      display: grid;
+      grid-template-columns: auto 1fr;
+      gap: 28px;
+      align-items: start;
+    }
+
+    @media (max-width: 720px) {
+      .task-body {
+        grid-template-columns: 1fr;
+        justify-items: center;
+      }
+      .controls-panel {
+        width: 100%;
+      }
+    }
+
+    .canvas-wrapper {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 10px;
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.04);
+      user-select: none;
+    }
+
+    svg.grid-svg {
+      display: block;
+      cursor: crosshair;
+      touch-action: manipulation;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-bottom: 18px;
+      font-size: 0.9rem;
+      background: #f8fafc;
+      padding: 12px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      font-weight: 500;
+    }
+
+    .dot {
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      display: inline-block;
+    }
+
+    .dot-blue { background: rgba(37, 99, 235, 0.25); border: 2px solid #2563eb; }
+    .dot-red { background: #ef4444; }
+    .dot-green { background: rgba(22, 163, 74, 0.25); border: 2px solid #16a34a; }
+
+    .input-group {
+      margin-bottom: 18px;
+    }
+
+    .input-label {
+      display: block;
+      font-weight: 600;
+      margin-bottom: 8px;
+      font-size: 0.96rem;
+    }
+
+    .angle-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .angle-input {
+      width: 140px;
+      padding: 10px 14px;
+      font-size: 1rem;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .angle-input:focus {
+      border-color: var(--primary);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .unit-text {
+      font-weight: 500;
+      color: var(--muted);
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+
+    button {
+      padding: 10px 16px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: none;
+      transition: all 0.15s ease;
+    }
+
+    .btn-check {
+      background: var(--primary);
+      color: white;
+    }
+    .btn-check:hover { background: var(--primary-hover); }
+
+    .btn-clear {
+      background: #f1f5f9;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+    }
+    .btn-clear:hover { background: #e2e8f0; }
+
+    .btn-answer {
+      background: #fef3c7;
+      color: #92400e;
+      border: 1px solid #fde68a;
+    }
+    .btn-answer:hover { background: #fde68a; }
+
+    .btn-qr {
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+    .btn-qr:hover { background: #bbf7d0; }
+
+    .feedback {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      display: none;
+    }
+
+    .feedback.success {
+      display: block;
+      background: #dcfce7;
+      color: #166534;
+      border: 1px solid #86efac;
+    }
+
+    .feedback.error {
+      display: block;
+      background: #fee2e2;
+      color: #991b1b;
+      border: 1px solid #fca5a5;
+    }
+
+    .feedback.info {
+      display: block;
+      background: #fef9c3;
+      color: #854d0e;
+      border: 1px solid #fde047;
+    }
+
+    .vertex-hint {
+      font-size: 0.85rem;
+      color: var(--muted);
+      margin-top: 8px;
+    }
+
+    .task-steps {
+      margin: -6px 0 18px 48px;
+      padding: 10px 14px;
+      border: 1px solid #dbeafe;
+      border-radius: 10px;
+      background: #f8fbff;
+      color: #334155;
+      font-size: 0.92rem;
+      line-height: 1.7;
+    }
+    .task-steps p { margin: 0; }
+
+    /* Хүүхдэд ээлтэй, гар утасны тохиргоо */
+    body { padding: 16px 12px 36px; }
+    .header-box { border-radius: 18px; padding: 22px; }
+    .header-title { font-size: 1.45rem; }
+    .header-desc { font-size: 1.05rem; line-height: 1.7; }
+    .task-card { border-radius: 18px; padding: 20px; }
+    .task-question { font-size: 1.08rem; line-height: 1.6; }
+    button {
+      min-height: 48px;
+      padding: 12px 18px;
+      font-size: 1rem;
+      touch-action: manipulation;
+    }
+    .angle-input {
+      min-height: 48px;
+      font-size: 1.1rem;
+    }
+    svg.grid-svg { max-width: 100%; height: auto; touch-action: manipulation; }
+    .vertex-hint { line-height: 1.6; overflow-wrap: anywhere; }
+    @media (max-width: 520px) {
+      body { padding: 10px 8px 28px; }
+      .header-box, .task-card { padding: 16px; }
+      .task-body { gap: 18px; }
+      .canvas-wrapper { padding: 5px; max-width: 100%; }
+      .btn-group { display: grid; grid-template-columns: 1fr; }
+      .btn-group button { width: 100%; }
+      .angle-input { width: min(160px, 65vw); }
+    }
+
+    .student-entry {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 22px;
+      margin-bottom: 24px;
+      box-shadow: 0 4px 16px rgba(15, 23, 42, 0.04);
+    }
+    .student-entry label { display:block; font-weight:700; margin-bottom:8px; }
+    .student-entry input {
+      width: min(100%, 420px); min-height:48px; padding:10px 14px;
+      border:1.5px solid #cbd5e1; border-radius:10px; font-size:1rem;
+    }
+    .student-entry button { margin-left:8px; }
+    #sync-status {
+      margin: 0 0 18px; padding: 10px 14px; border-radius: 10px;
+      background:#eff6ff; color:#1e40af; font-size:.92rem;
+    }
+    #tasks-container, #score-panel { display:none; }
+    @media (max-width:520px) {
+      .student-entry button { width:100%; margin:10px 0 0; }
+    }
+
+    /* Нэгдсэн дүнгийн тусдаа дэлгэц */
+    .result-screen {
+      position: fixed; inset: 0; z-index: 9999; display: none;
+      align-items: center; justify-content: center; padding: 22px;
+      overflow-y: auto;
+      background: radial-gradient(circle at top left, #dbeafe 0, transparent 38%),
+                  linear-gradient(135deg, #eff6ff 0%, #f8fafc 48%, #ecfeff 100%);
+      opacity: 0; transition: opacity .28s ease;
+    }
+    .result-screen.open { display: flex; }
+    .result-screen.visible { opacity: 1; }
+    .result-window {
+      width: min(100%, 560px); position: relative;
+      background: rgba(255,255,255,.97); border: 1px solid #dbeafe;
+      border-radius: 28px; padding: 30px;
+      box-shadow: 0 24px 70px rgba(30,64,175,.18);
+      transform: translateY(24px) scale(.97);
+      transition: transform .32s cubic-bezier(.2,.8,.2,1);
+    }
+    .result-screen.visible .result-window { transform: translateY(0) scale(1); }
+    .result-close {
+      position: absolute; top: 16px; right: 16px; width: 42px;
+      min-height: 42px; padding: 0; border-radius: 50%;
+      background: #eff6ff; color: #1e40af; font-size: 1.35rem;
+    }
+    .result-top { text-align:center; padding: 8px 12px 20px; }
+    .result-icon {
+      width: 76px; height: 76px; margin: 0 auto 14px;
+      display:flex; align-items:center; justify-content:center;
+      border-radius: 24px; background: linear-gradient(135deg,#dbeafe,#bfdbfe);
+      font-size: 2.35rem; box-shadow: 0 8px 20px rgba(37,99,235,.12);
+    }
+    .result-top h2 { margin:0; color:#1e3a8a; font-size:1.65rem; }
+    .result-top p { margin:8px 0 0; color:#64748b; }
+    .result-score {
+      margin: 8px 0 20px; padding: 22px; border-radius: 20px;
+      text-align:center; background: linear-gradient(135deg,#eff6ff,#e0f2fe);
+      border:1px solid #bfdbfe;
+    }
+    .result-score strong { display:block; color:#1d4ed8; font-size:3rem; line-height:1.15; }
+    .result-score span { color:#475569; font-weight:600; }
+    .result-details { display:grid; gap:10px; margin:0 0 18px; }
+    .result-detail {
+      display:flex; align-items:center; justify-content:space-between; gap:12px;
+      padding:14px 16px; border:1px solid #e2e8f0; border-radius:14px;
+      background:#fff; color:#334155;
+    }
+    .result-detail b { color:#1e40af; white-space:nowrap; }
+    .result-message {
+      padding:14px 16px; border-radius:14px; text-align:center;
+      background:#f0fdf4; border:1px solid #bbf7d0; color:#166534;
+      font-weight:600; line-height:1.6;
+    }
+    .result-message.pending { background:#fffbeb; border-color:#fde68a; color:#92400e; }
+    .result-actions { display:flex; justify-content:center; margin-top:20px; }
+    .result-actions button { min-width:170px; }
+    @media(max-width:520px) {
+      .result-screen { padding:12px; }
+      .result-window { padding:22px 16px; border-radius:22px; }
+      .result-top h2 { font-size:1.4rem; }
+      .result-score strong { font-size:2.6rem; }
+    }
+
+    /* ================= БАГШИЙН ХЯНАХ ХЭСГИЙН ЗАГВАР ================= */
+    .btn-teacher-toggle {
+      background: #1e3a8a;
+      color: #ffffff;
+      font-size: 0.9rem;
+      min-height: 40px;
+      padding: 8px 14px;
+      border-radius: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      box-shadow: 0 2px 8px rgba(30, 58, 138, 0.2);
+    }
+    .btn-teacher-toggle:hover {
+      background: #172554;
+    }
+
+    .teacher-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 10000;
+      display: none;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 20px 14px;
+      overflow-y: auto;
+      background: rgba(15, 23, 42, 0.65);
+      backdrop-filter: blur(4px);
+    }
+    .teacher-modal.open {
+      display: flex;
+    }
+
+    .teacher-panel {
+      width: min(100%, 960px);
+      background: #ffffff;
+      border-radius: 20px;
+      padding: 24px;
+      box-shadow: 0 25px 60px rgba(15, 23, 42, 0.25);
+      margin: auto 0;
+    }
+
+    .teacher-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 20px;
+      flex-wrap: wrap;
+    }
+
+    .teacher-header h2 {
+      margin: 0;
+      font-size: 1.35rem;
+      color: #1e3a8a;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .teacher-auth-box {
+      max-width: 400px;
+      margin: 24px auto;
+      text-align: center;
+      padding: 24px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+    }
+
+    .teacher-auth-box input {
+      width: 100%;
+      min-height: 46px;
+      padding: 10px 14px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 1rem;
+      margin: 12px 0;
+      text-align: center;
+      letter-spacing: 2px;
+    }
+
+    .teacher-stats {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    @media (max-width: 680px) {
+      .teacher-stats {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .stat-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .stat-card .stat-label {
+      font-size: 0.85rem;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stat-card .stat-value {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: #1e3a8a;
+      margin-top: 4px;
+    }
+
+    .teacher-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 16px;
+    }
+
+    .teacher-filters {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      flex: 1;
+    }
+
+    .teacher-filters input,
+    .teacher-filters select {
+      min-height: 42px;
+      padding: 8px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.95rem;
+      background: #fff;
+    }
+
+    .teacher-filters input {
+      min-width: 210px;
+    }
+
+    .teacher-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .teacher-actions button {
+      min-height: 42px;
+      padding: 8px 14px;
+      font-size: 0.9rem;
+    }
+
+    .table-wrap {
+      overflow-x: auto;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+
+    .teacher-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.94rem;
+      text-align: left;
+    }
+
+    .teacher-table th {
+      background: #f1f5f9;
+      color: #334155;
+      font-weight: 700;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      white-space: nowrap;
+    }
+
+    .teacher-table td {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    .teacher-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .teacher-table tr:hover td {
+      background: #f8fafc;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .badge-done { background: #dcfce7; color: #166534; }
+    .badge-progress { background: #fef3c7; color: #92400e; }
+    .badge-started { background: #e0f2fe; color: #075985; }
+    .badge-zero { background: #fee2e2; color: #991b1b; }
+    .badge-none { background: #f1f5f9; color: #64748b; }
+
+    .teacher-note {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #eff6ff;
+      color: #1e40af;
+      font-size: 0.88rem;
+      line-height: 1.5;
+    }
+
+    /* QR Кодын хэсэг */
+    .qr-box {
+      display: none;
+      margin-bottom: 20px;
+      padding: 20px;
+      border-radius: 16px;
+      background: #f8fafc;
+      border: 1.5px solid #bfdbfe;
+      text-align: center;
+    }
+    .qr-box.open {
+      display: block;
+    }
+    .qr-image-wrap {
+      display: inline-block;
+      padding: 14px;
+      background: #ffffff;
+      border-radius: 16px;
+      border: 1px solid #cbd5e1;
+      box-shadow: 0 6px 20px rgba(15, 23, 42, 0.08);
+      margin: 12px 0;
+    }
+    .qr-image-wrap img {
+      display: block;
+      width: 240px;
+      height: 240px;
+    }
+    .qr-url-row {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .qr-url-row input {
+      width: min(100%, 420px);
+      min-height: 42px;
+      padding: 8px 12px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.92rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="header-box">
+      <div class="header-top-row">
+        <h1 class="header-title">🌟 Дүрсийг эргүүлье!</h1>
+        <button type="button" class="btn-teacher-toggle" id="open-teacher-panel">👩‍🏫 Багшийн хэсэг</button>
+      </div>
+      <p class="header-desc">
+        1. Цэнхэр гурвалжныг ажиглаарай. 2. Шинэ байрлалын 3 оройг торон дээр товшино уу. 3. Эргэсэн өнцгийг бичээд “Шалгах” товчийг дараарай. Алдаа гарвал “Арилгах” товчоор дахин оролдоорой.
+      </p>
+    </div>
+
+    <section class="student-entry" id="student-entry">
+      <label for="student-name">Сурагчийн нэрээ бичнэ үү:</label>
+      <input id="student-name" type="text" maxlength="80" autocomplete="name" placeholder="Нэрээ бичнэ үү" />
+      <button type="button" class="btn-check" id="start-tasks">Даалгавар эхлэх</button>
+      <p id="name-error" style="color:#b91c1c;margin:8px 0 0;" aria-live="polite"></p>
+    </section>
+    <p id="sync-status" aria-live="polite">Оноо бүртгүүлэхийн тулд багшийн өгсөн холбоосоор нэвтэрнэ үү.</p>
+
+    <div class="header-box" style="background:#f0fdf4;border-color:#bbf7d0;"><strong style="color:#166534;">🎯 Нийт 2 даалгавар</strong><p style="margin:6px 0 0;color:#166534;">Даалгавруудаа дарааллаар нь хийж, өөрийгөө сорьж үзээрэй!</p></div>
+    <div id="tasks-container"></div>
+
+    <section class="task-card" id="score-panel" aria-live="polite">
+      <h2 style="margin:0 0 10px;color:#1e3a8a;">🏆 Нэгдсэн дүн</h2>
+      <p style="margin:0 0 14px;color:#64748b;">Даалгавар бүр 1 оноотой. Хоёр даалгаврын нийт оноо 2 байна.</p>
+      <button type="button" class="btn-check" id="show-total-score">Нэгдсэн дүн харах</button>
+      <div id="total-score-result" class="feedback" style="margin-top:14px;"></div>
+    </section>
+    <section class="result-screen" id="result-screen" role="dialog" aria-modal="true" aria-labelledby="result-title">
+      <div class="result-window">
+        <button type="button" class="result-close" id="close-result" aria-label="Хаах">×</button>
+        <div class="result-top">
+          <div class="result-icon">🏆</div>
+          <h2 id="result-title">Таны нэгдсэн дүн</h2>
+          <p id="result-student"></p>
+        </div>
+        <div class="result-score">
+          <strong id="result-score-number">0/2</strong>
+          <span>Нийт авсан оноо</span>
+        </div>
+        <div class="result-details" id="result-details"></div>
+        <div class="result-message" id="result-message"></div>
+        <div class="result-actions">
+          <button type="button" class="btn-check" id="result-done">Буцах</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- БАГШИЙН ХЯНАХ ХЭСЭГ (MODAL) -->
+  <div class="teacher-modal" id="teacher-modal" role="dialog" aria-modal="true" aria-labelledby="teacher-modal-title">
+    <div class="teacher-panel">
+      <div class="teacher-header">
+        <h2 id="teacher-modal-title">👩‍🏫 Багшийн хянах хэсэг — Сурагчдын оролцоо</h2>
+        <button type="button" class="btn-clear" id="close-teacher-panel" style="min-height:40px;padding:8px 14px;">Хаах ✕</button>
+      </div>
+
+      <!-- Нууц үгээр нэвтрэх хэсэг -->
+      <div class="teacher-auth-box" id="teacher-auth-box">
+        <h3 style="margin:0 0 6px;color:#1e3a8a;">Багшийн нэвтрэх хэсэг</h3>
+        <p style="margin:0;color:#64748b;font-size:0.92rem;">Сурагчдын оролцоо, оноог харахын тулд нууц үгээ оруулна уу.</p>
+        <input type="password" id="teacher-password" placeholder="Нууц үг (Анхны: 1234)" />
+        <button type="button" class="btn-check" id="teacher-login-btn" style="width:100%;">Нэвтрэх</button>
+        <p id="teacher-auth-error" style="color:#dc2626;margin:10px 0 0;font-size:0.9rem;"></p>
+      </div>
+
+      <!-- Багшийн үндсэн самбар -->
+      <div id="teacher-dashboard" style="display:none;">
+        <div class="teacher-stats">
+          <div class="stat-card">
+            <div class="stat-label">Нийт оролцсон сурагч</div>
+            <div class="stat-value" id="stat-total-students">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Бүрэн дуусгасан</div>
+            <div class="stat-value" id="stat-completed-students" style="color:#16a34a;">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Бүтэн оноо (2/2)</div>
+            <div class="stat-value" id="stat-perfect-students" style="color:#2563eb;">0</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-label">Дундаж оноо</div>
+            <div class="stat-value" id="stat-avg-score">0.0</div>
+          </div>
+        </div>
+
+        <div class="teacher-toolbar">
+          <div class="teacher-filters">
+            <input type="text" id="teacher-search" placeholder="🔍 Сурагчийн нэрээр хайх..." />
+            <select id="teacher-filter-status">
+              <option value="all">Бүх төлөв</option>
+              <option value="completed">2 даалгавар шалгуулсан</option>
+              <option value="inprogress">Дутуу байгаа</option>
+            </select>
+          </div>
+          <div class="teacher-actions">
+            <button type="button" class="btn-qr" id="teacher-qr-btn">📱 QR код</button>
+            <button type="button" class="btn-check" id="teacher-refresh-btn">🔄 Шинэчлэх</button>
+            <button type="button" class="btn-answer" id="teacher-export-csv">📥 Excel (CSV) татах</button>
+            <button type="button" class="btn-clear" id="teacher-change-pass">🔑 Нууц үг солих</button>
+          </div>
+        </div>
+
+        <!-- QR Код харуулах хайрцаг -->
+        <div class="qr-box" id="teacher-qr-box">
+          <h3 style="margin:0 0 6px;color:#1e3a8a;">📱 Сурагчдад зориулсан QR код</h3>
+          <p id="qr-hint-text" style="margin:0;color:#475569;font-size:0.92rem;">Сурагчид гар утасныхаа камераар уншуулж даалгавар руу шууд орно.</p>
+          <div class="qr-image-wrap">
+            <img id="teacher-qr-img" alt="Даалгаврын QR код" />
+          </div>
+          <div class="qr-url-row">
+            <input type="url" id="teacher-qr-url-input" placeholder="https://..." />
+            <button type="button" class="btn-check" id="teacher-qr-update-btn" style="min-height:42px;padding:8px 14px;">Шинэчлэх</button>
+            <button type="button" class="btn-answer" id="teacher-qr-download-btn" style="min-height:42px;padding:8px 14px;">⬇️ Зураг татах</button>
+            <button type="button" class="btn-clear" id="teacher-qr-copy-btn" style="min-height:42px;padding:8px 14px;">📋 Линк хуулах</button>
+          </div>
+        </div>
+
+        <p id="teacher-sync-info" style="margin:0 0 12px;font-size:0.9rem;color:#475569;"></p>
+
+        <div class="table-wrap">
+          <table class="teacher-table">
+            <thead>
+              <tr>
+                <th>#</th>
+                <th>Сурагчийн нэр</th>
+                <th>Даалгавар 1</th>
+                <th>Даалгавар 2</th>
+                <th>Нийт оноо</th>
+                <th>Төлөв</th>
+                <th>Сүүлд шинэчлэгдсэн</th>
+              </tr>
+            </thead>
+            <tbody id="teacher-table-body">
+              <tr>
+                <td colspan="7" style="text-align:center;color:#64748b;padding:24px;">Мэдээлэл ачаалж байна...</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="teacher-note" id="teacher-helper-note">
+          <strong>Зөвлөмж:</strong> Хэрэв сурагчид өөрсдийн утас/компьютер дээрээс даалгавраа хийж байгаа бол таны Google Sheets хүснэгтээс бүх сурагчийн дүнг автоматаар татаж харуулна.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // БАГШ: Доорх URL-д Apps Script Web App-ийн /exec холбоосыг хуулж тавина.
+    const GOOGLE_SHEETS_WEB_APP_URL = "https://script.google.com/macros/s/AKfycbxf7tHdyoB4i1SyxxzTK2tiLpzMajA9cy09FMyqxdaz3d4TfVwAhCHvZv3BCKalun535A/exec";
+    const STUDENT_ID_KEY = "rotation_activity_student_id_v1";
+    const LOCAL_RECORDS_KEY = "rotation_activity_teacher_records_v1";
+    const TEACHER_PASS_KEY = "rotation_activity_teacher_pass_v1";
+    let studentName = "";
+
+    function getStudentId() {
+      let id = localStorage.getItem(STUDENT_ID_KEY);
+      if (!id) {
+        id = (window.crypto && window.crypto.randomUUID)
+          ? crypto.randomUUID()
+          : "stu-" + Date.now() + "-" + Math.random().toString(36).slice(2);
+        localStorage.setItem(STUDENT_ID_KEY, id);
+      }
+      return id;
+    }
+
+    function setSyncStatus(message, isError = false) {
+      const el = document.getElementById("sync-status");
+      el.textContent = message;
+      el.style.background = isError ? "#fef2f2" : "#eff6ff";
+      el.style.color = isError ? "#991b1b" : "#1e40af";
+    }
+
+    function saveLocalParticipation(record) {
+      try {
+        const list = JSON.parse(localStorage.getItem(LOCAL_RECORDS_KEY) || "[]");
+        const idx = list.findIndex(item => item.studentId === record.studentId && item.studentName === record.studentName);
+        const entry = {
+          studentId: record.studentId,
+          studentName: record.studentName,
+          task1: record.scores[1],
+          task2: record.scores[2],
+          updatedAt: new Date().toISOString()
+        };
+        if (idx !== -1) {
+          list[idx] = entry;
+        } else {
+          list.push(entry);
+        }
+        localStorage.setItem(LOCAL_RECORDS_KEY, JSON.stringify(list));
+      } catch (e) {}
+    }
+
+    async function sendScoreUpdate(taskId, score, checked) {
+      if (!studentName) return;
+
+      const payload = {
+        studentId: getStudentId(),
+        studentName,
+        taskId,
+        score: checked ? score : null,
+        checked,
+        scores: {
+          1: taskChecked[1] ? taskScores[1] : null,
+          2: taskChecked[2] ? taskScores[2] : null
+        }
+      };
+
+      saveLocalParticipation(payload);
+
+      if (!GOOGLE_SHEETS_WEB_APP_URL ||
+          GOOGLE_SHEETS_WEB_APP_URL.includes("PASTE_YOUR_")) {
+        setSyncStatus("Оноо төхөөрөмж дээр шалгагдсан. Google Sheets-тэй холбохын тулд багш Apps Script холбоосоо тохируулна уу.", true);
+        return;
+      }
+
+      try {
+        await fetch(GOOGLE_SHEETS_WEB_APP_URL, {
+          method: "POST",
+          mode: "no-cors",
+          headers: { "Content-Type": "text/plain;charset=utf-8" },
+          body: JSON.stringify(payload)
+        });
+        setSyncStatus("Онооны мэдээллийг Google Sheets рүү илгээлээ. Багш хүснэгтээсээ шалгана уу.");
+      } catch (error) {
+        setSyncStatus("Оноо илгээхэд алдаа гарлаа. Интернэтээ шалгаад дахин шалгуулаарай.", true);
+      }
+    }
+
+    document.getElementById("start-tasks").addEventListener("click", () => {
+      const input = document.getElementById("student-name");
+      const error = document.getElementById("name-error");
+      const name = input.value.trim();
+      if (!name) {
+        error.textContent = "Эхлээд нэрээ бичнэ үү.";
+        input.focus();
+        return;
+      }
+      studentName = name;
+      document.getElementById("student-entry").style.display = "none";
+      document.getElementById("tasks-container").style.display = "block";
+      document.getElementById("score-panel").style.display = "block";
+      setSyncStatus(studentName + " — даалгавраа эхлүүлээрэй. Оноо шалгуулах бүрд бүртгэгдэнэ.");
+
+      sendScoreUpdate(0, null, false);
+    });
+
+    const GRID_MIN = 0;
+    const GRID_MAX = 10;
+    const CELL_SIZE = 34;
+    const PADDING = 32;
+    const SVG_SIZE = (GRID_MAX - GRID_MIN) * CELL_SIZE + PADDING * 2;
+
+    const tasks = [
+      {
+        id: 1,
+        question: "Тэгш өнцөгт гурвалжныг цагийн зүүний дагуу 90 градус 1 удаа эргүүлээрэй. Хэдэн градус эргэсэн бэ?",
+        center: [5, 5],
+        original: [[5, 5], [5, 8], [7, 5]],
+        direction: "cw",
+        turns: 1,
+        expectedAngle: 90
+      },
+      {
+        id: 2,
+        question: "Тэгш өнцөгт гурвалжныг цагийн зүүний дагуу 90 градусаар 2 удаа эргүүлээрэй. Хэдэн градус эргэсэн бэ?",
+        center: [5, 5],
+        original: [[5, 5], [5, 7], [8, 5]],
+        direction: "cw",
+        turns: 2,
+        expectedAngle: 180
+      }
+    ];
+
+    function rotatePoint([x, y], [cx, cy], direction, turns) {
+      let rx = x;
+      let ry = y;
+      for (let i = 0; i < turns; i++) {
+        const dx = rx - cx;
+        const dy = ry - cy;
+        if (direction === "cw") {
+          rx = cx + dy;
+          ry = cy - dx;
+        } else {
+          rx = cx - dy;
+          ry = cy + dx;
+        }
+      }
+      return [rx, ry];
+    }
+
+    function toSvgX(x) {
+      return PADDING + (x - GRID_MIN) * CELL_SIZE;
+    }
+
+    function toSvgY(y) {
+      return PADDING + (GRID_MAX - y) * CELL_SIZE;
+    }
+
+    function samePoint(p1, p2) {
+      return p1[0] === p2[0] && p1[1] === p2[1];
+    }
+
+    function setsEqual(arr1, arr2) {
+      if (arr1.length !== arr2.length) return false;
+      return arr1.every(p1 => arr2.some(p2 => samePoint(p1, p2)));
+    }
+
+    const container = document.getElementById("tasks-container");
+    const taskScores = { 1: 0, 2: 0 };
+    const taskChecked = { 1: false, 2: false };
+
+    tasks.forEach(task => {
+      const targetPoints = task.original.map(pt =>
+        rotatePoint(pt, task.center, task.direction, task.turns)
+      );
+
+      let userPoints = [];
+      let showingSolution = false;
+
+      const card = document.createElement("div");
+      card.className = "task-card";
+      card.innerHTML = `
+        <div class="task-header">
+          <div class="task-badge">${task.id}</div>
+          <p class="task-question">${task.question}</p>
+        </div>
+        <div class="task-steps">
+          <p><strong>Алхам 1.</strong> Тэгш өнцөгт гурвалжинг зааврын дагуу эргүүлээрэй.</p>
+          <p><strong>Алхам 2.</strong> Нийт эргэсэн өнцгийн хэмжээг бичээрэй.</p>
+        </div>
+        <div class="task-body">
+          <div class="canvas-wrapper">
+            <svg class="grid-svg" width="${SVG_SIZE}" height="${SVG_SIZE}" viewBox="0 0 ${SVG_SIZE} ${SVG_SIZE}"></svg>
+          </div>
+          <div class="controls-panel">
+            <div class="legend">
+              <div class="legend-item">
+                <span class="dot dot-blue"></span>
+                <span>Анхны гурвалжин</span>
+              </div>
+              <div class="legend-item">
+                <span class="dot dot-red"></span>
+                <span>Эргэх төв (${task.center[0]}, ${task.center[1]})</span>
+              </div>
+              <div class="legend-item">
+                <span class="dot dot-green"></span>
+                <span>Таны зурсан (<span class="pt-count">0</span>/3)</span>
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label class="input-label" for="angle-${task.id}">Нийт эргэсэн өнцөг:</label>
+              <div class="angle-row">
+                <input
+                  type="number"
+                  id="angle-${task.id}"
+                  class="angle-input"
+                  placeholder="Жишээ нь: 90"
+                  min="0"
+                  max="360"
+                />
+                <span class="unit-text">градус (°)</span>
+              </div>
+            </div>
+
+            <div class="btn-group">
+              <button type="button" class="btn-check">Шалгах</button>
+              <button type="button" class="btn-clear">Дахин эхлэх</button>
+              <button type="button" class="btn-answer">Жишээ хариу</button>
+            </div>
+
+            <div class="feedback"></div>
+            <div class="vertex-hint" id="coords-${task.id}">Сонгосон цэгүүд: байхгүй</div>
+          </div>
+        </div>
+      `;
+
+      container.appendChild(card);
+
+      const svg = card.querySelector("svg");
+      const ptCountEl = card.querySelector(".pt-count");
+      const angleInput = card.querySelector(".angle-input");
+      const feedbackEl = card.querySelector(".feedback");
+      const coordsEl = card.querySelector(`#coords-${task.id}`);
+
+      function renderSvg() {
+        svg.innerHTML = "";
+
+        for (let i = GRID_MIN; i <= GRID_MAX; i++) {
+          const xPos = toSvgX(i);
+          const yPos = toSvgY(i);
+
+          const vLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          vLine.setAttribute("x1", xPos);
+          vLine.setAttribute("y1", toSvgY(GRID_MAX));
+          vLine.setAttribute("x2", xPos);
+          vLine.setAttribute("y2", toSvgY(GRID_MIN));
+          vLine.setAttribute("stroke", i === 0 ? "#64748b" : "#e2e8f0");
+          vLine.setAttribute("stroke-width", i === 0 ? "2" : "1");
+          svg.appendChild(vLine);
+
+          const hLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+          hLine.setAttribute("x1", toSvgX(GRID_MIN));
+          hLine.setAttribute("y1", yPos);
+          hLine.setAttribute("x2", toSvgX(GRID_MAX));
+          hLine.setAttribute("y2", yPos);
+          hLine.setAttribute("stroke", i === 0 ? "#64748b" : "#e2e8f0");
+          hLine.setAttribute("stroke-width", i === 0 ? "2" : "1");
+          svg.appendChild(hLine);
+
+          const xLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
+          xLabel.setAttribute("x", xPos);
+          xLabel.setAttribute("y", toSvgY(GRID_MIN) + 18);
+          xLabel.setAttribute("text-anchor", "middle");
+          xLabel.setAttribute("font-size", "11");
+          xLabel.setAttribute("fill", "#64748b");
+          xLabel.textContent = i;
+          svg.appendChild(xLabel);
+
+          if (i > 0) {
+            const yLabel = document.createElementNS("http://www.w3.org/2000/svg", "text");
+            yLabel.setAttribute("x", toSvgX(GRID_MIN) - 14);
+            yLabel.setAttribute("y", yPos + 4);
+            yLabel.setAttribute("text-anchor", "middle");
+            yLabel.setAttribute("font-size", "11");
+            yLabel.setAttribute("fill", "#64748b");
+            yLabel.textContent = i;
+            svg.appendChild(yLabel);
+          }
+        }
+
+        const origPoly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+        origPoly.setAttribute(
+          "points",
+          task.original.map(p => `${toSvgX(p[0])},${toSvgY(p[1])}`).join(" ")
+        );
+        origPoly.setAttribute("fill", "rgba(37, 99, 235, 0.22)");
+        origPoly.setAttribute("stroke", "#2563eb");
+        origPoly.setAttribute("stroke-width", "2.5");
+        svg.appendChild(origPoly);
+
+        task.original.forEach(p => {
+          const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          c.setAttribute("cx", toSvgX(p[0]));
+          c.setAttribute("cy", toSvgY(p[1]));
+          c.setAttribute("r", "4.5");
+          c.setAttribute("fill", "#2563eb");
+          svg.appendChild(c);
+        });
+
+        if (showingSolution) {
+          const solPoly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+          solPoly.setAttribute(
+            "points",
+            targetPoints.map(p => `${toSvgX(p[0])},${toSvgY(p[1])}`).join(" ")
+          );
+          solPoly.setAttribute("fill", "rgba(245, 158, 11, 0.2)");
+          solPoly.setAttribute("stroke", "#d97706");
+          solPoly.setAttribute("stroke-width", "2.5");
+          solPoly.setAttribute("stroke-dasharray", "6,4");
+          svg.appendChild(solPoly);
+
+          targetPoints.forEach(p => {
+            const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            c.setAttribute("cx", toSvgX(p[0]));
+            c.setAttribute("cy", toSvgY(p[1]));
+            c.setAttribute("r", "5");
+            c.setAttribute("fill", "#d97706");
+            svg.appendChild(c);
+          });
+        }
+
+        if (userPoints.length >= 2) {
+          if (userPoints.length === 3) {
+            const userPoly = document.createElementNS("http://www.w3.org/2000/svg", "polygon");
+            userPoly.setAttribute(
+              "points",
+              userPoints.map(p => `${toSvgX(p[0])},${toSvgY(p[1])}`).join(" ")
+            );
+            userPoly.setAttribute("fill", "rgba(22, 163, 74, 0.26)");
+            userPoly.setAttribute("stroke", "#16a34a");
+            userPoly.setAttribute("stroke-width", "2.5");
+            svg.appendChild(userPoly);
+          } else {
+            const userLine = document.createElementNS("http://www.w3.org/2000/svg", "line");
+            userLine.setAttribute("x1", toSvgX(userPoints[0][0]));
+            userLine.setAttribute("y1", toSvgY(userPoints[0][1]));
+            userLine.setAttribute("x2", toSvgX(userPoints[1][0]));
+            userLine.setAttribute("y2", toSvgY(userPoints[1][1]));
+            userLine.setAttribute("stroke", "#16a34a");
+            userLine.setAttribute("stroke-width", "2.5");
+            svg.appendChild(userLine);
+          }
+        }
+
+        userPoints.forEach(p => {
+          const c = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+          c.setAttribute("cx", toSvgX(p[0]));
+          c.setAttribute("cy", toSvgY(p[1]));
+          c.setAttribute("r", "6");
+          c.setAttribute("fill", "#16a34a");
+          c.setAttribute("stroke", "#ffffff");
+          c.setAttribute("stroke-width", "1.5");
+          svg.appendChild(c);
+        });
+
+        const centerDot = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+        centerDot.setAttribute("cx", toSvgX(task.center[0]));
+        centerDot.setAttribute("cy", toSvgY(task.center[1]));
+        centerDot.setAttribute("r", "5.5");
+        centerDot.setAttribute("fill", "#ef4444");
+        centerDot.setAttribute("stroke", "#ffffff");
+        centerDot.setAttribute("stroke-width", "1.5");
+        svg.appendChild(centerDot);
+
+        for (let gx = GRID_MIN; gx <= GRID_MAX; gx++) {
+          for (let gy = GRID_MIN; gy <= GRID_MAX; gy++) {
+            const hit = document.createElementNS("http://www.w3.org/2000/svg", "circle");
+            hit.setAttribute("cx", toSvgX(gx));
+            hit.setAttribute("cy", toSvgY(gy));
+            hit.setAttribute("r", "12");
+            hit.setAttribute("fill", "transparent");
+            hit.addEventListener("click", () => togglePoint(gx, gy));
+            svg.appendChild(hit);
+          }
+        }
+
+        ptCountEl.textContent = userPoints.length;
+        coordsEl.textContent =
+          userPoints.length > 0
+            ? "Сонгосон цэгүүд: " + userPoints.map(p => `(${p[0]}, ${p[1]})`).join(", ")
+            : "Сонгосон цэгүүд: байхгүй";
+      }
+
+      function togglePoint(gx, gy) {
+        const idx = userPoints.findIndex(p => p[0] === gx && p[1] === gy);
+        if (idx !== -1) {
+          userPoints.splice(idx, 1);
+        } else {
+          if (userPoints.length >= 3) {
+            feedbackEl.className = "feedback info";
+            feedbackEl.textContent = "Та аль хэдийн 3 оройн цэг сонгосон байна. Өөр цэг сонгох бол өмнөх цэг дээр дарж арилгана уу.";
+            return;
+          }
+          userPoints.push([gx, gy]);
+        }
+        feedbackEl.className = "feedback";
+        feedbackEl.textContent = "";
+        renderSvg();
+      }
+
+      card.querySelector(".btn-check").addEventListener("click", () => {
+        const enteredAngle = parseInt(angleInput.value, 10);
+
+        if (userPoints.length < 3) {
+          feedbackEl.className = "feedback error";
+          feedbackEl.textContent = "Эхлээд координатын хавтгай дээр гурвалжны 3 оройн цэгийг гүйцэд сонгоно уу.";
+          return;
+        }
+
+        if (isNaN(enteredAngle)) {
+          feedbackEl.className = "feedback error";
+          feedbackEl.textContent = "Нийт эргэсэн өнцгийн хэмжээг тоогоор оруулна уу.";
+          return;
+        }
+
+        const shapeCorrect = setsEqual(userPoints, targetPoints);
+        const angleCorrect = enteredAngle === task.expectedAngle;
+
+        taskScores[task.id] = (shapeCorrect && angleCorrect) ? 1 : 0;
+        taskChecked[task.id] = true;
+
+        if (shapeCorrect && angleCorrect) {
+          feedbackEl.className = "feedback success";
+          feedbackEl.textContent = `Маш сайн! Гурвалжны шинэ байрлал болон эргэсэн өнцөг (${task.expectedAngle}°) хоёулаа зөв байна.`;
+        } else if (shapeCorrect && !angleCorrect) {
+          feedbackEl.className = "feedback error";
+          feedbackEl.textContent = "Гурвалжныг зөв зурсан байна, харин нийт эргэсэн өнцгийн хэмжээ буруу байна. Дахин бодоод үзээрэй!";
+        } else if (!shapeCorrect && angleCorrect) {
+          feedbackEl.className = "feedback error";
+          feedbackEl.textContent = `Эргэсэн өнцөг (${task.expectedAngle}°) зөв байна, харин зурсан гурвалжны байрлал буруу байна.`;
+        } else {
+          feedbackEl.className = "feedback error";
+          feedbackEl.textContent = "Зурсан гурвалжны байрлал болон эргэсэн өнцөг хоёулаа буруу байна. Улаан цэг (5, 5)-ийн орчим эргүүлж дахин оролдоорой.";
+        }
+        feedbackEl.textContent += ` Оноо: ${taskScores[task.id]}/1.`;
+        sendScoreUpdate(task.id, taskScores[task.id], true);
+      });
+
+      card.querySelector(".btn-clear").addEventListener("click", () => {
+        userPoints = [];
+        taskScores[task.id] = 0;
+        taskChecked[task.id] = false;
+        showingSolution = false;
+        angleInput.value = "";
+        feedbackEl.className = "feedback";
+        feedbackEl.textContent = "";
+        renderSvg();
+        sendScoreUpdate(task.id, null, false);
+      });
+
+      card.querySelector(".btn-answer").addEventListener("click", () => {
+        showingSolution = true;
+        angleInput.value = task.expectedAngle;
+        renderSvg();
+        const coordsStr = targetPoints.map(p => `(${p[0]}, ${p[1]})`).join(", ");
+        feedbackEl.className = "feedback info";
+        feedbackEl.textContent = `Зөв хариу: Шинэ оройн цэгүүд нь ${coordsStr} (улбар шар тасархай шугамаар харуулав) бөгөөд нийт эргэсэн өнцөг нь ${task.expectedAngle}° байна.`;
+      });
+
+      renderSvg();
+    });
+
+    const resultScreen = document.getElementById("result-screen");
+
+    function closeResultScreen() {
+      resultScreen.classList.remove("visible");
+      window.setTimeout(() => resultScreen.classList.remove("open"), 280);
+    }
+
+    function openResultScreen() {
+      const completed = Object.values(taskChecked).filter(Boolean).length;
+      const total = Object.values(taskScores).reduce((sum, score) => sum + score, 0);
+
+      document.getElementById("result-student").textContent =
+        studentName ? studentName + " — таны гүйцэтгэлийн дүн" : "Таны гүйцэтгэлийн дүн";
+      document.getElementById("result-score-number").textContent = total + "/2";
+
+      document.getElementById("result-details").innerHTML = tasks.map(task => {
+        const status = taskChecked[task.id] ? taskScores[task.id] + "/1 оноо" : "Шалгаагүй";
+        const mark = taskChecked[task.id] ? (taskScores[task.id] ? "✓" : "↻") : "…";
+        return `<div class="result-detail"><span>${mark} Даалгавар ${task.id}</span><b>${status}</b></div>`;
+      }).join("");
+
+      const message = document.getElementById("result-message");
+      if (completed === 2 && total === 2) {
+        message.className = "result-message";
+        message.textContent = "Гайхалтай! Та хоёр даалгавраа хоёуланг нь зөв гүйцэтгэлээ. Баяр хүргэе! 🌟";
+      } else if (completed === 2) {
+        message.className = "result-message";
+        message.textContent = "Сайн байна! Бүх даалгавраа шалгууллаа. Дахин оролдоод оноогоо ахиулаарай.";
+      } else {
+        message.className = "result-message pending";
+        message.textContent = (2 - completed) + " даалгаврыг шалгуулаагүй байна. Даалгавраа дуусгаад нэгдсэн дүнгээ дахин хараарай.";
+      }
+
+      resultScreen.classList.add("open");
+      requestAnimationFrame(() => resultScreen.classList.add("visible"));
+    }
+
+    document.getElementById("show-total-score").addEventListener("click", openResultScreen);
+    document.getElementById("close-result").addEventListener("click", closeResultScreen);
+    document.getElementById("result-done").addEventListener("click", closeResultScreen);
+    resultScreen.addEventListener("click", event => {
+      if (event.target === resultScreen) closeResultScreen();
+    });
+    document.addEventListener("keydown", event => {
+      if (event.key === "Escape" && resultScreen.classList.contains("open")) closeResultScreen();
+    });
+
+    /* ================= БАГШИЙН ХЯНАХ ХЭСГИЙН ЛОГИК ================= */
+    const teacherModal = document.getElementById("teacher-modal");
+    const teacherAuthBox = document.getElementById("teacher-auth-box");
+    const teacherDashboard = document.getElementById("teacher-dashboard");
+    let teacherAuthenticated = false;
+    let cachedTeacherRecords = [];
+
+    function getTeacherPassword() {
+      return localStorage.getItem(TEACHER_PASS_KEY) || "1234";
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function formatDateTime(iso) {
+      if (!iso) return "—";
+      const d = new Date(iso);
+      if (isNaN(d.getTime())) return String(iso);
+      return d.toLocaleString("mn-MN", {
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    function normalizeRecords(rawList) {
+      const map = new Map();
+      (rawList || []).forEach(item => {
+        const name = (item.studentName || item.name || "").trim();
+        if (!name) return;
+        const id = item.studentId || name.toLowerCase();
+        const key = id + "::" + name.toLowerCase();
+
+        const t1 = item.task1 !== undefined && item.task1 !== "" && item.task1 !== null
+          ? Number(item.task1)
+          : (item.scores && item.scores[1] !== null && item.scores[1] !== undefined ? Number(item.scores[1]) : null);
+
+        const t2 = item.task2 !== undefined && item.task2 !== "" && item.task2 !== null
+          ? Number(item.task2)
+          : (item.scores && item.scores[2] !== null && item.scores[2] !== undefined ? Number(item.scores[2]) : null);
+
+        const existing = map.get(key);
+        if (!existing || new Date(item.updatedAt || 0) >= new Date(existing.updatedAt || 0)) {
+          map.set(key, {
+            studentId: id,
+            studentName: name,
+            task1: Number.isNaN(t1) ? null : t1,
+            task2: Number.isNaN(t2) ? null : t2,
+            updatedAt: item.updatedAt || item.timestamp || ""
+          });
+        }
+      });
+      return Array.from(map.values()).sort((a, b) => new Date(b.updatedAt || 0) - new Date(a.updatedAt || 0));
+    }
+
+    async function loadTeacherData() {
+      const syncInfo = document.getElementById("teacher-sync-info");
+      syncInfo.textContent = "Google Sheets болон локал санах ойгоос сурагчдын мэдээллийг татаж байна...";
+
+      let localList = [];
+      try {
+        localList = JSON.parse(localStorage.getItem(LOCAL_RECORDS_KEY) || "[]");
+      } catch (e) {}
+
+      let remoteList = [];
+      let remoteSuccess = false;
+
+      if (GOOGLE_SHEETS_WEB_APP_URL && !GOOGLE_SHEETS_WEB_APP_URL.includes("PASTE_YOUR_")) {
+        try {
+          const res = await fetch(GOOGLE_SHEETS_WEB_APP_URL + "?action=list&t=" + Date.now());
+          if (res.ok) {
+            const data = await res.json();
+            if (Array.isArray(data)) {
+              remoteList = data;
+              remoteSuccess = true;
+            } else if (data && Array.isArray(data.records)) {
+              remoteList = data.records;
+              remoteSuccess = true;
+            }
+          }
+        } catch (err) {}
+      }
+
+      cachedTeacherRecords = normalizeRecords([...localList, ...remoteList]);
+
+      if (remoteSuccess) {
+        syncInfo.textContent = "✅ Google Sheets-ээс шууд шинэчлэгдлээ. Нийт " + cachedTeacherRecords.length + " сурагчийн бүртгэл байна.";
+        syncInfo.style.color = "#166534";
+      } else {
+        syncInfo.textContent = "ℹ️ Энэ төхөөрөмж дээрх " + cachedTeacherRecords.length + " сурагчийн бүртгэлийг харуулж байна. (Бүх сурагчийн утсан дээрх дүнг эндээс шууд харах бол Google Apps Script дээр doGet функц нэмнэ үү.)";
+        syncInfo.style.color = "#92400e";
+      }
+
+      renderTeacherTable();
+    }
+
+    function renderTeacherTable() {
+      const searchVal = document.getElementById("teacher-search").value.trim().toLowerCase();
+      const statusFilter = document.getElementById("teacher-filter-status").value;
+      const tbody = document.getElementById("teacher-table-body");
+
+      const totalStudents = cachedTeacherRecords.length;
+      let completedCount = 0;
+      let perfectCount = 0;
+      let totalScoreSum = 0;
+
+      cachedTeacherRecords.forEach(r => {
+        const done1 = r.task1 !== null;
+        const done2 = r.task2 !== null;
+        const sum = (r.task1 || 0) + (r.task2 || 0);
+        totalScoreSum += sum;
+        if (done1 && done2) completedCount++;
+        if (sum === 2) perfectCount++;
+      });
+
+      document.getElementById("stat-total-students").textContent = totalStudents;
+      document.getElementById("stat-completed-students").textContent = completedCount;
+      document.getElementById("stat-perfect-students").textContent = perfectCount;
+      document.getElementById("stat-avg-score").textContent = totalStudents > 0
+        ? (totalScoreSum / totalStudents).toFixed(1) + " / 2"
+        : "0.0";
+
+      const filtered = cachedTeacherRecords.filter(r => {
+        const matchesName = r.studentName.toLowerCase().includes(searchVal);
+        const isDone = r.task1 !== null && r.task2 !== null;
+        if (statusFilter === "completed" && !isDone) return false;
+        if (statusFilter === "inprogress" && isDone) return false;
+        return matchesName;
+      });
+
+      if (filtered.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;color:#64748b;padding:24px;">Одоогоор сурагчийн оролцооны бүртгэл олдсонгүй.</td></tr>`;
+        return;
+      }
+
+      tbody.innerHTML = filtered.map((r, index) => {
+        const t1Badge = r.task1 === null
+          ? `<span class="badge badge-none">Шалгаагүй</span>`
+          : (r.task1 === 1 ? `<span class="badge badge-done">1 / 1 ✓</span>` : `<span class="badge badge-zero">0 / 1 ✕</span>`);
+
+        const t2Badge = r.task2 === null
+          ? `<span class="badge badge-none">Шалгаагүй</span>`
+          : (r.task2 === 1 ? `<span class="badge badge-done">1 / 1 ✓</span>` : `<span class="badge badge-zero">0 / 1 ✕</span>`);
+
+        const total = (r.task1 || 0) + (r.task2 || 0);
+        const isCompleted = r.task1 !== null && r.task2 !== null;
+        const statusBadge = isCompleted
+          ? `<span class="badge badge-done">Дуусгасан</span>`
+          : (r.task1 !== null || r.task2 !== null
+              ? `<span class="badge badge-progress">Хийж байна (1/2)</span>`
+              : `<span class="badge badge-started">Нэрээ оруулсан</span>`);
+
+        return `
+          <tr>
+            <td>${index + 1}</td>
+            <td><strong>${escapeHtml(r.studentName)}</strong></td>
+            <td>${t1Badge}</td>
+            <td>${t2Badge}</td>
+            <td><strong>${total} / 2</strong></td>
+            <td>${statusBadge}</td>
+            <td style="color:#64748b;font-size:0.86rem;">${escapeHtml(formatDateTime(r.updatedAt))}</td>
+          </tr>
+        `;
+      }).join("");
+    }
+
+    /* ================= QR КОД ҮҮСГЭХ ЛОГИК ================= */
+    const qrBox = document.getElementById("teacher-qr-box");
+    const qrImg = document.getElementById("teacher-qr-img");
+    const qrUrlInput = document.getElementById("teacher-qr-url-input");
+    const qrHintText = document.getElementById("qr-hint-text");
+
+    function updateQrCodeImage(targetUrl) {
+      const cleanUrl = (targetUrl || "").trim();
+      if (!cleanUrl) return;
+      qrImg.src = "https://api.qrserver.com/v1/create-qr-code/?size=300x300&margin=10&data=" + encodeURIComponent(cleanUrl);
+    }
+
+    document.getElementById("teacher-qr-btn").addEventListener("click", () => {
+      qrBox.classList.toggle("open");
+      if (qrBox.classList.contains("open")) {
+        const currentHref = window.location.href.split("#")[0];
+        if (currentHref.startsWith("http://") || currentHref.startsWith("https://")) {
+          qrUrlInput.value = currentHref;
+          qrHintText.textContent = "Сурагчид гар утасныхаа камераар уншуулж даалгавар руу шууд орно.";
+          qrHintText.style.color = "#166534";
+          updateQrCodeImage(currentHref);
+        } else {
+          qrUrlInput.value = "";
+          qrHintText.textContent = "⚠️ Та файлаа компьютер дээрээсээ шууд нээсэн байна. Интернэтэд байршуулсан вэб линкээ (https://...) доорх талбарт хуулж 'Шинэчлэх' дарна уу.";
+          qrHintText.style.color = "#b45309";
+          updateQrCodeImage("https://example.com");
+        }
+      }
+    });
+
+    document.getElementById("teacher-qr-update-btn").addEventListener("click", () => {
+      const val = qrUrlInput.value.trim();
+      if (!val) {
+        alert("Вэб хуудасны холбоосоо (https://...) оруулна уу.");
+        return;
+      }
+      updateQrCodeImage(val);
+      qrHintText.textContent = "✅ QR код шинэчлэгдлээ. Сурагчид уншуулж орох боломжтой.";
+      qrHintText.style.color = "#166534";
+    });
+
+    document.getElementById("teacher-qr-copy-btn").addEventListener("click", async () => {
+      const val = qrUrlInput.value.trim();
+      if (!val) return;
+      try {
+        await navigator.clipboard.writeText(val);
+        alert("Холбоосыг санах ойд хууллаа!");
+      } catch (e) {
+        qrUrlInput.select();
+        document.execCommand("copy");
+        alert("Холбоосыг хууллаа!");
+      }
+    });
+
+    document.getElementById("teacher-qr-download-btn").addEventListener("click", async () => {
+      const val = qrUrlInput.value.trim();
+      if (!val) {
+        alert("Эхлээд вэб линкээ оруулна уу.");
+        return;
+      }
+      const apiUrl = "https://api.qrserver.com/v1/create-qr-code/?size=500x500&margin=12&data=" + encodeURIComponent(val);
+      try {
+        const res = await fetch(apiUrl);
+        const blob = await res.blob();
+        const blobUrl = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = blobUrl;
+        a.download = "daalgavar-qr-code.png";
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(blobUrl);
+      } catch (e) {
+        window.open(apiUrl, "_blank");
+      }
+    });
+
+    document.getElementById("open-teacher-panel").addEventListener("click", () => {
+      teacherModal.classList.add("open");
+      if (teacherAuthenticated) {
+        teacherAuthBox.style.display = "none";
+        teacherDashboard.style.display = "block";
+        loadTeacherData();
+      } else {
+        teacherAuthBox.style.display = "block";
+        teacherDashboard.style.display = "none";
+        document.getElementById("teacher-password").value = "";
+        document.getElementById("teacher-auth-error").textContent = "";
+        setTimeout(() => document.getElementById("teacher-password").focus(), 100);
+      }
+    });
+
+    document.getElementById("close-teacher-panel").addEventListener("click", () => {
+      teacherModal.classList.remove("open");
+    });
+
+    teacherModal.addEventListener("click", e => {
+      if (e.target === teacherModal) teacherModal.classList.remove("open");
+    });
+
+    function handleTeacherLogin() {
+      const passInput = document.getElementById("teacher-password").value;
+      const errEl = document.getElementById("teacher-auth-error");
+      if (passInput === getTeacherPassword()) {
+        teacherAuthenticated = true;
+        teacherAuthBox.style.display = "none";
+        teacherDashboard.style.display = "block";
+        loadTeacherData();
+      } else {
+        errEl.textContent = "Нууц үг буруу байна. Дахин оролдоно уу.";
+      }
+    }
+
+    document.getElementById("teacher-login-btn").addEventListener("click", handleTeacherLogin);
+    document.getElementById("teacher-password").addEventListener("keydown", e => {
+      if (e.key === "Enter") handleTeacherLogin();
+    });
+
+    document.getElementById("teacher-search").addEventListener("input", renderTeacherTable);
+    document.getElementById("teacher-filter-status").addEventListener("change", renderTeacherTable);
+    document.getElementById("teacher-refresh-btn").addEventListener("click", loadTeacherData);
+
+    document.getElementById("teacher-change-pass").addEventListener("click", () => {
+      const newPass = prompt("Шинэ багшийн нууц үгээ оруулна уу (хамгийн багадаа 4 тэмдэгт):");
+      if (newPass && newPass.trim().length >= 4) {
+        localStorage.setItem(TEACHER_PASS_KEY, newPass.trim());
+        alert("Багшийн нууц үг амжилттай шинэчлэгдлээ!");
+      } else if (newPass !== null) {
+        alert("Нууц үг хамгийн багадаа 4 тэмдэгт байх ёстой.");
+      }
+    });
+
+    document.getElementById("teacher-export-csv").addEventListener("click", () => {
+      if (cachedTeacherRecords.length === 0) {
+        alert("Татах өгөгдөл алга байна.");
+        return;
+      }
+      const rows = [
+        ["№", "Сурагчийн нэр", "Даалгавар 1", "Даалгавар 2", "Нийт оноо", "Төлөв", "Сүүлд шинэчлэгдсэн"]
+      ];
+      cachedTeacherRecords.forEach((r, idx) => {
+        const t1 = r.task1 === null ? "Шалгаагүй" : r.task1;
+        const t2 = r.task2 === null ? "Шалгаагүй" : r.task2;
+        const total = (r.task1 || 0) + (r.task2 || 0);
+        const status = (r.task1 !== null && r.task2 !== null) ? "Дуусгасан" : "Дутуу";
+        rows.push([idx + 1, r.studentName, t1, t2, total + "/2", status, formatDateTime(r.updatedAt)]);
+      });
+
+      const csvContent = "\uFEFF" + rows.map(e => e.map(v => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+      const blob = new Blob([csvContent], { type: "text/csv;charset=utf-8;" });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = url;
+      link.download = "suragchdiin_oroltsoo_" + new Date().toISOString().slice(0, 10) + ".csv";
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+    });
+  </script>
+</body>
+</html>
